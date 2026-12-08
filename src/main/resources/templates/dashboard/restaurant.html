@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Restaurant Dashboard')}"></head>
+<body>
+
+<!-- Restaurant navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard/restaurant">
+            <i class="bi bi-shop"></i> Restaurant Panel
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navRest">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navRest">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link active" href="/dashboard/restaurant">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard/restaurant#orders">Manage Orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="/notifications">Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" href="/restaurants">Public Menu</a></li>
+                <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-center">
+                <li class="nav-item">
+                    <span class="nav-link text-white-50">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name"></span> (Restaurant)
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-shop"></i> Restaurant Dashboard</h2>
+            <p class="text-muted mb-0">Welcome, <span th:text="${user != null ? user.name : 'Owner'}">Owner</span> · Manage orders & kitchen</p>
+        </div>
+        <span class="badge bg-dark fs-6">Restaurant Owner</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body">
+                    <div class="text-warning fs-3"><i class="bi bi-hourglass-split"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${pendingOrders != null ? #lists.size(pendingOrders) : 0}">0</h3>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body">
+                    <div class="text-primary fs-3"><i class="bi bi-fire"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${preparingOrders != null ? #lists.size(preparingOrders) : 0}">0</h3>
+                    <small class="text-muted">Preparing</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body">
+                    <div class="text-success fs-3"><i class="bi bi-check2-circle"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${readyOrders != null ? #lists.size(readyOrders) : 0}">0</h3>
+                    <small class="text-muted">Ready for Pickup</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center h-100">
+                <div class="card-body">
+                    <div class="text-secondary fs-3"><i class="bi bi-bag"></i></div>
+                    <h3 class="fw-bold mb-0" th:text="${allOrders != null ? #lists.size(allOrders) : 0}">0</h3>
+                    <small class="text-muted">All Orders</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">
+            <i class="bi bi-list-check"></i> Orders Needing Attention
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Restaurant</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${allOrders}" th:if="${o.status != null and o.status.name() != 'DELIVERED' and o.status.name() != 'CANCELLED'}">
+                        <td><strong>#ORD-<span th:text="${o.id}"></span></strong></td>
+                        <td th:text="${o.customer != null ? o.customer.name : '-'}"></td>
+                        <td th:text="${o.restaurant != null ? o.restaurant.name : '-'}"></td>
+                        <td class="text-danger fw-semibold">$<span th:text="${o.totalAmount != null ? #numbers.formatDecimal(o.totalAmount,1,2) : '0.00'}"></span></td>
+                        <td>
+                            <span class="badge bg-warning text-dark" th:text="${o.status}"></span>
+                        </td>
+                        <td>
+                            <a th:href="@{/orders/{id}(id=${o.id})}" class="btn btn-sm btn-dark">
+                                <i class="bi bi-pencil-square"></i> Manage Status
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 text-center text-muted" th:if="${allOrders == null or #lists.isEmpty(allOrders)}">
+                No orders yet.
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        <strong>How it works:</strong> When a customer places an order it appears as <strong>PENDING</strong>.
+        Change status to <strong>PREPARING</strong> → <strong>READY</strong>. Once READY, a delivery partner can be assigned.
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

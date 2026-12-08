@@ -1,0 +1,5 @@
+-- This project auto-seeds data via DataInitializer.java when the DB is empty.
+-- For MySQL submission you can also export after running once:
+-- mysqldump -u root -p food_delivery_db > food_delivery_db.sql
+--
+-- Or re-run the app with MySQL; the CommandLineRunner will insert the same sample restaurants, menus, users and promo codes.

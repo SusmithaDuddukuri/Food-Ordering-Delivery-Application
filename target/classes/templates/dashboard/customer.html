@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4">
+    <h2 class="fw-bold mb-1">Welcome, <span th:text="${user.name}">Customer</span>!</h2>
+    <p class="text-muted mb-4">Manage your orders and discover new restaurants</p>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-bag-check text-danger fs-1"></i>
+                    <h3 class="fw-bold mt-2" th:text="${#lists.size(orders)}">0</h3>
+                    <p class="text-muted mb-0">Total Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-shop text-success fs-1"></i>
+                    <h3 class="fw-bold mt-2" th:text="${#lists.size(restaurants)}">0</h3>
+                    <p class="text-muted mb-0">Restaurants Available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <a href="/restaurants" class="btn btn-danger btn-lg mt-3"><i class="bi bi-plus-circle"></i> New Order</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="fw-bold mb-3">Recent Orders</h4>
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">No orders yet. Start by browsing restaurants!</div>
+    <div class="table-responsive" th:if="${!#lists.isEmpty(orders)}">
+        <table class="table table-hover bg-white shadow-sm">
+            <thead class="table-light">
+            <tr><th>ID</th><th>Restaurant</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o,stat : ${orders}" th:if="${stat.index < 5}">
+                <td>#ORD-<span th:text="${o.id}"></span></td>
+                <td th:text="${o.restaurant.name}"></td>
+                <td>$<span th:text="${#numbers.formatDecimal(o.totalAmount,1,2)}"></span></td>
+                <td><span class="badge bg-secondary" th:text="${o.status}"></span></td>
+                <td th:text="${#temporals.format(o.orderDate, 'dd MMM')}"></td>
+                <td>
+                    <a th:href="@{/orders/{id}/track(id=${o.id})}" class="btn btn-sm btn-outline-success">Track</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <a href="/orders/my" class="btn btn-outline-danger">View All Orders</a>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

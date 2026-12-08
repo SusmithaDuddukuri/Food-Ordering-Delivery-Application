@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Restaurants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">All Restaurants</h2>
+            <p class="text-muted mb-0">Order from the best places near you</p>
+        </div>
+        <form method="get" class="d-flex" style="max-width:320px;">
+            <input type="text" name="q" class="form-control" placeholder="Search by name..." th:value="${param.q}">
+            <button class="btn btn-danger ms-2" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4" th:each="r : ${restaurants}">
+            <div class="card restaurant-card h-100 border-0 shadow-sm">
+                <img th:src="${r.imageUrl}" class="card-img-top" style="height:180px;object-fit:cover;"
+                     onerror="this.src='https://placehold.co/400x200/f8f9fa/6c757d?text=Restaurant'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title" th:text="${r.name}"></h5>
+                        <span class="badge bg-success" th:if="${r.active}">Open</span>
+                    </div>
+                    <p class="small text-muted mb-2" th:text="${r.description}"></p>
+                    <p class="small mb-2">
+                        <span class="badge bg-light text-dark" th:text="${r.cuisine}"></span>
+                        <span class="ms-2 text-muted"><i class="bi bi-geo-alt"></i> <span th:text="${r.address}"></span></span>
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <span class="text-warning fw-semibold"><i class="bi bi-star-fill"></i> <span th:text="${r.rating}"></span></span>
+                        <a th:href="@{/restaurants/{id}(id=${r.id})}" class="btn btn-danger btn-sm">View Menu & Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(restaurants)}" class="alert alert-info mt-4">No restaurants found matching your search.</div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

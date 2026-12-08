@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Notifications')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}" sec:authorize="hasAnyRole('CUSTOMER','ADMIN')"></nav>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top" sec:authorize="hasRole('RESTAURANT') and !hasRole('ADMIN')">
+    <div class="container">
+        <a class="navbar-brand" href="/dashboard/restaurant"><i class="bi bi-shop"></i> Restaurant Panel</a>
+        <a class="nav-link text-white" href="/dashboard/restaurant">Dashboard</a>
+        <a class="nav-link text-white" href="/notifications">Notifications</a>
+        <form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm">Logout</button></form>
+    </div>
+</nav>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top" sec:authorize="hasRole('DELIVERY') and !hasRole('ADMIN')">
+    <div class="container">
+        <a class="navbar-brand" href="/delivery/assignments"><i class="bi bi-bicycle"></i> Delivery Panel</a>
+        <a class="nav-link text-white" href="/delivery/assignments">Assignments</a>
+        <a class="nav-link text-white" href="/notifications">Notifications</a>
+        <form th:action="@{/logout}" method="post"><button class="btn btn-outline-light btn-sm">Logout</button></form>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0"><i class="bi bi-bell"></i> Notifications
+            <span class="badge bg-danger" th:if="${unreadCount > 0}" th:text="${unreadCount}"></span>
+        </h2>
+        <form th:action="@{/notifications/read-all}" method="post" th:if="${unreadCount > 0}">
+            <button class="btn btn-sm btn-outline-secondary">Mark all as read</button>
+        </form>
+    </div>
+
+    <div th:if="${#lists.isEmpty(notifications)}" class="alert alert-info">No notifications yet.</div>
+
+    <div class="list-group shadow-sm">
+        <div class="list-group-item list-group-item-action" th:each="n : ${notifications}"
+             th:classappend="${!n.readFlag} ? 'list-group-item-warning' : ''">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h6 class="mb-1" th:text="${n.title}">Title</h6>
+                    <p class="mb-1 small" th:text="${n.message}">Message</p>
+                    <small class="text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy HH:mm')}"></small>
+                </div>
+                <div class="text-end">
+                    <a th:if="${n.link != null}" th:href="${n.link}" class="btn btn-sm btn-outline-primary">View</a>
+                    <form th:if="${!n.readFlag}" th:action="@{/notifications/{id}/read(id=${n.id})}" method="post" class="d-inline">
+                        <button class="btn btn-sm btn-link">Mark read</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

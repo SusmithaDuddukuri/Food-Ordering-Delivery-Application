@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Delivery Partners')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar-delivery}"></nav>
+<nav th:replace="~{fragments/layout :: navbar}" sec:authorize="hasRole('ADMIN')"></nav>
+
+<div class="container my-4">
+    <h2 class="fw-bold mb-1"><i class="bi bi-people"></i> Delivery Partners</h2>
+    <p class="text-muted mb-4">All registered delivery partners on the platform</p>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="p : ${partners}">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
+                             style="width:50px;height:50px;font-size:1.2rem;font-weight:bold;"
+                             th:text="${#strings.substring(p.user.name,0,1)}"></div>
+                        <div>
+                            <h5 class="mb-0" th:text="${p.user.name}"></h5>
+                            <small class="text-muted" th:text="${p.user.phone}"></small>
+                        </div>
+                    </div>
+                    <p class="mb-1"><i class="bi bi-bicycle"></i> <span th:text="${p.vehicleType}"></span></p>
+                    <p class="mb-1"><i class="bi bi-card-text"></i> <span th:text="${p.licenseNumber}"></span></p>
+                    <p class="mb-1"><i class="bi bi-geo-alt"></i> <span th:text="${p.currentLocation != null ? p.currentLocation : 'Not shared'}"></span></p>
+                    <div class="d-flex justify-content-between mt-3">
+                        <span class="text-warning">★ <span th:text="${p.rating}"></span></span>
+                        <span class="badge" th:classappend="${p.available} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${p.available} ? 'Available' : 'Busy'"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="/delivery/assignments" class="btn btn-outline-primary mt-4"><i class="bi bi-arrow-left"></i> Back to Assignments</a>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('About Us')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="fw-bold mb-3">About FoodDeliver</h1>
+            <p class="lead text-muted">A complete food ordering and delivery platform built as part of a Free Java Full Stack Internship.</p>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h4 class="fw-semibold">Project Overview</h4>
+                    <p>FoodDeliver simulates a real-world food delivery application similar to Uber Eats or DoorDash. Customers can browse restaurants, place orders, track delivery in real-time, and leave reviews. Restaurant owners manage incoming orders, while delivery partners handle assignment and status updates.</p>
+
+                    <h5 class="mt-4">Key Features</h5>
+                    <ul>
+                        <li>Multi-role authentication (Customer, Restaurant, Delivery Partner, Admin)</li>
+                        <li>Restaurant & Menu management</li>
+                        <li>Order placement with status workflow</li>
+                        <li>Delivery partner assignment & tracking</li>
+                        <li>Customer reviews & ratings</li>
+                        <li>Role-based dashboards</li>
+                        <li>Responsive Bootstrap UI</li>
+                    </ul>
+
+                    <h5 class="mt-4">Technology Stack</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-danger">Spring Boot</span>
+                        <span class="badge bg-primary">Spring Security</span>
+                        <span class="badge bg-success">Hibernate / JPA</span>
+                        <span class="badge bg-warning text-dark">MySQL / H2</span>
+                        <span class="badge bg-info text-dark">Thymeleaf</span>
+                        <span class="badge bg-secondary">Maven</span>
+                        <span class="badge bg-dark">Bootstrap 5</span>
+                    </div>
+
+                    <h5 class="mt-4">Internship Details</h5>
+                    <table class="table table-sm">
+                        <tr><th>Task ID</th><td>JV-HR-003</td></tr>
+                        <tr><th>Domain</th><td>Food Delivery & Restaurant Industry</td></tr>
+                        <tr><th>Company</th><td>Data Alcott Systems</td></tr>
+                        <tr><th>Type</th><td>Free Java Full Stack Internship Online</td></tr>
+                        <tr><th>Location</th><td>Work From Home / Remote</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

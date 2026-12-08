@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${restaurant.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/restaurants">Restaurants</a></li>
+            <li class="breadcrumb-item active" th:text="${restaurant.name}"></li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <img th:src="${restaurant.imageUrl}" class="card-img-top" style="height:220px;object-fit:cover;"
+                     onerror="this.src='https://placehold.co/800x220/f8f9fa/6c757d?text=Restaurant'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="fw-bold mb-1" th:text="${restaurant.name}"></h2>
+                            <p class="text-muted mb-2" th:text="${restaurant.description}"></p>
+                            <p class="mb-0">
+                                <span class="badge bg-light text-dark me-2" th:text="${restaurant.cuisine}"></span>
+                                <span class="text-warning"><i class="bi bi-star-fill"></i> <span th:text="${restaurant.rating}"></span></span>
+                                <span class="ms-3 text-muted"><i class="bi bi-geo-alt"></i> <span th:text="${restaurant.address}"></span></span>
+                                <span class="ms-3 text-muted"><i class="bi bi-telephone"></i> <span th:text="${restaurant.phone}"></span></span>
+                            </p>
+                        </div>
+                        <span class="badge bg-success fs-6" th:if="${restaurant.active}">Open Now</span>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="fw-bold mb-3">Menu</h4>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6" th:each="item : ${menuItems}">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="row g-0">
+                            <div class="col-4">
+                                <img th:src="${item.imageUrl}" class="img-fluid rounded-start h-100" style="object-fit:cover;min-height:100px;"
+                                     th:alt="${item.name}"
+                                     onerror="this.src='https://placehold.co/200x150/f8f9fa/6c757d?text=Food'">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body py-2">
+                                    <h6 class="card-title mb-1" th:text="${item.name}"></h6>
+                                    <p class="card-text small text-muted mb-1" th:text="${item.description}"></p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-danger">$<span th:text="${#numbers.formatDecimal(item.price,1,2)}"></span></span>
+                                        <small class="text-muted" th:if="${item.preparationTime != null}">
+                                            <i class="bi bi-clock"></i> <span th:text="${item.preparationTime}"></span> min
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12" th:if="${#lists.isEmpty(menuItems)}">
+                    <div class="alert alert-light">No menu items available.</div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders/create/{id}(id=${restaurant.id})}"
+                   class="btn btn-danger btn-lg"><i class="bi bi-cart-plus"></i> Place Order</a>
+                <a sec:authorize="!isAuthenticated()" href="/login" class="btn btn-outline-danger btn-lg">Login to Order</a>
+                <a href="/restaurants" class="btn btn-outline-secondary btn-lg">Back to List</a>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top:80px;">
+                <div class="card-header bg-white fw-bold">Customer Reviews</div>
+                <div class="card-body">
+                    <div th:if="${#lists.isEmpty(reviews)}" class="text-muted small">No reviews yet. Be the first after ordering!</div>
+                    <div class="mb-3 pb-3 border-bottom" th:each="rev : ${reviews}">
+                        <div class="d-flex justify-content-between">
+                            <strong th:text="${rev.customer.name}">Customer</strong>
+                            <span class="text-warning">
+                                <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, rev.rating)}"></i>
+                            </span>
+                        </div>
+                        <p class="small mb-0 mt-1" th:text="${rev.comment}"></p>
+                        <small class="text-muted" th:text="${#temporals.format(rev.createdAt, 'dd MMM yyyy')}"></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

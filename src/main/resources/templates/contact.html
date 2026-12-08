@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Contact')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="fw-bold mb-3">Contact Us</h1>
+            <p class="text-muted mb-4">Have questions about the project or internship? Reach out.</p>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-3">
+                        <i class="bi bi-envelope text-danger fs-2 mb-2"></i>
+                        <h6>Email</h6>
+                        <p class="small text-muted mb-0">support@fooddeliver.demo</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-3">
+                        <i class="bi bi-telephone text-danger fs-2 mb-2"></i>
+                        <h6>Phone</h6>
+                        <p class="small text-muted mb-0">+91 98765 43210</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 text-center p-3">
+                        <i class="bi bi-geo-alt text-danger fs-2 mb-2"></i>
+                        <h6>Location</h6>
+                        <p class="small text-muted mb-0">Work From Home / Online</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-semibold mb-3">Send a Message</h5>
+                    <form>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Your Name</label>
+                                <input type="text" class="form-control" placeholder="Full name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" placeholder="you@example.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Subject</label>
+                                <input type="text" class="form-control" placeholder="Regarding the internship project">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Message</label>
+                                <textarea class="form-control" rows="4" placeholder="Write your message..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="button" class="btn btn-danger" onclick="alert('This is a demo form. In a real application the message would be sent via email.')">
+                                    Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

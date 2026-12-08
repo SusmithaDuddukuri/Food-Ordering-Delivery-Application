@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4">
+    <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+    <p class="text-muted mb-4">Overview of the Food Delivery platform</p>
+
+    <div class="row g-3 mb-5">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title opacity-75">Total Orders</h5>
+                    <h2 class="fw-bold mb-0" th:text="${totalOrders}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-bg-success">
+                <div class="card-body">
+                    <h5 class="card-title opacity-75">Restaurants</h5>
+                    <h2 class="fw-bold mb-0" th:text="${totalRestaurants}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title opacity-75">Delivery Partners</h5>
+                    <h2 class="fw-bold mb-0" th:text="${totalPartners}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-bg-info">
+                <div class="card-body">
+                    <h5 class="card-title opacity-75">Users</h5>
+                    <h2 class="fw-bold mb-0" th:text="${#lists.size(users)}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-semibold">Recent Orders</div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                        <tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Total</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${orders}">
+                            <td>#ORD-<span th:text="${o.id}"></span></td>
+                            <td th:text="${o.customer.name}"></td>
+                            <td th:text="${o.restaurant.name}"></td>
+                            <td>$<span th:text="${#numbers.formatDecimal(o.totalAmount,1,2)}"></span></td>
+                            <td><span class="badge bg-secondary" th:text="${o.status}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-semibold">Quick Links</div>
+                <div class="list-group list-group-flush">
+                    <a href="/restaurants" class="list-group-item list-group-item-action">Manage Restaurants</a>
+                    <a href="/delivery/assignments" class="list-group-item list-group-item-action">Delivery Assignments</a>
+                    <a href="/delivery/partners" class="list-group-item list-group-item-action">Delivery Partners</a>
+                    <a href="/h2-console" class="list-group-item list-group-item-action" target="_blank">H2 Console</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

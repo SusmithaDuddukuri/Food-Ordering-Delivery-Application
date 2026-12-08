@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body class="bg-light">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container">
+    <div class="row justify-content-center mt-5 mb-5">
+        <div class="col-md-5">
+            <div class="card shadow border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-egg-fried text-danger fs-1"></i>
+                        <h3 class="mt-2">Welcome Back</h3>
+                        <p class="text-muted">Login to continue ordering</p>
+                    </div>
+                    <div th:if="${param.error}" class="alert alert-danger">Invalid email or password</div>
+                    <div th:if="${param.logout}" class="alert alert-success">You have been logged out</div>
+                    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Email address</label>
+                            <input type="email" name="username" class="form-control form-control-lg" required autofocus placeholder="you@example.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control form-control-lg" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-lg w-100">Login</button>
+                    </form>
+                    <p class="text-center mt-4 mb-0">Don't have an account? <a href="/register" class="text-danger fw-semibold">Register</a></p>
+                    <hr class="my-4">
+                    <div class="small text-muted">
+                        <strong>Demo Accounts:</strong><br>
+                        Customer: <code>john@example.com</code> / <code>password</code><br>
+                        Admin: <code>admin@food.com</code> / <code>admin123</code><br>
+                        Delivery: <code>mike@delivery.com</code> / <code>password</code><br>
+                        Restaurant: <code>pizza@palace.com</code> / <code>password</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

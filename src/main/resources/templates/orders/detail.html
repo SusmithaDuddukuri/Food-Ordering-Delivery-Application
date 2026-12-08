@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Order Details')}"></head>
+<body>
+<!-- Role-aware nav -->
+<nav th:replace="~{fragments/layout :: navbar}" sec:authorize="hasAnyRole('CUSTOMER','ADMIN') or !isAuthenticated()"></nav>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm" sec:authorize="hasRole('RESTAURANT') and !hasRole('ADMIN')">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/dashboard/restaurant"><i class="bi bi-shop"></i> Restaurant Panel</a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link text-white" href="/dashboard/restaurant">Dashboard</a>
+            <a class="nav-link text-white" href="/notifications">Notifications</a>
+            <a class="nav-link text-white" href="/restaurants">Public Menu</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm" sec:authorize="hasRole('DELIVERY') and !hasRole('ADMIN')">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/delivery/assignments"><i class="bi bi-bicycle"></i> Delivery Panel</a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link text-white" href="/delivery/assignments">Assignments</a>
+            <a class="nav-link text-white" href="/notifications">Notifications</a>
+            <a class="nav-link text-white" href="/delivery/partners">Partners</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Order #ORD-<span th:text="${order.id}"></span></h2>
+        <span class="badge fs-6 bg-warning text-dark" th:text="${order.status}"></span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Order Items</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between" th:each="oi : ${order.orderItems}">
+                        <div>
+                            <strong th:text="${oi.menuItem != null ? oi.menuItem.name : 'Item'}"></strong>
+                            <span class="text-muted"> × <span th:text="${oi.quantity}"></span></span>
+                        </div>
+                        <span class="fw-semibold">$<span th:text="${oi.totalPrice != null ? #numbers.formatDecimal(oi.totalPrice,1,2) : '0.00'}"></span></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between bg-light">
+                        <strong>Total</strong>
+                        <strong class="text-danger">$<span th:text="${order.totalAmount != null ? #numbers.formatDecimal(order.totalAmount,1,2) : '0.00'}"></span></strong>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card border-0 shadow-sm" th:if="${assignment != null}">
+                <div class="card-header bg-white fw-semibold">Delivery Information</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Partner:</strong>
+                        <span th:text="${assignment.deliveryPartner != null and assignment.deliveryPartner.user != null ? assignment.deliveryPartner.user.name : '-'}"></span>
+                    </p>
+                    <p class="mb-0"><strong>Status:</strong> <span class="badge bg-info" th:text="${assignment.status}"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Details</div>
+                <div class="card-body">
+                    <p class="mb-2"><i class="bi bi-shop"></i>
+                        <span th:text="${order.restaurant != null ? order.restaurant.name : '-'}"></span></p>
+                    <p class="mb-2"><i class="bi bi-person"></i>
+                        <span th:text="${order.customer != null ? order.customer.name : '-'}"></span></p>
+                    <p class="mb-2"><i class="bi bi-geo-alt"></i>
+                        <span th:text="${order.fullDeliveryAddress}"></span></p>
+                    <p class="mb-2"><i class="bi bi-credit-card"></i>
+                        <span th:text="${order.paymentMethod}"></span></p>
+                    <p class="mb-0"><i class="bi bi-calendar"></i>
+                        <span th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd MMM yyyy HH:mm') : '-'}"></span></p>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a th:href="@{/orders/{id}/track(id=${order.id})}" class="btn btn-success">
+                    <i class="bi bi-geo-alt"></i> Track Order
+                </a>
+                <a sec:authorize="hasRole('CUSTOMER')" href="/orders/my" class="btn btn-outline-secondary">My Orders</a>
+                <a sec:authorize="hasRole('RESTAURANT')" href="/dashboard/restaurant" class="btn btn-outline-secondary">Back to Dashboard</a>
+                <a sec:authorize="hasRole('ADMIN')" href="/admin/dashboard" class="btn btn-outline-secondary">Admin Dashboard</a>
+            </div>
+
+            <!-- Status update for Restaurant / Admin -->
+            <div sec:authorize="hasAnyRole('RESTAURANT','ADMIN')" class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-white fw-semibold">Update Order Status</div>
+                <div class="card-body">
+                    <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                        <select name="status" class="form-select mb-2">
+                            <option value="PENDING">PENDING</option>
+                            <option value="PREPARING">PREPARING</option>
+                            <option value="READY">READY</option>
+                            <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+                            <option value="DELIVERED">DELIVERED</option>
+                            <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

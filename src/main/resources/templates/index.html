@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- Hero -->
+<section class="hero-section text-center text-white py-5">
+    <div class="container py-4">
+        <h1 class="display-4 fw-bold mb-3">Hungry? Order in Minutes</h1>
+        <p class="lead mb-4">Discover top restaurants near you. Track your order live from kitchen to doorstep.</p>
+        <a href="/restaurants" class="btn btn-light btn-lg px-4 me-2"><i class="bi bi-shop"></i> Browse Restaurants</a>
+        <a sec:authorize="!isAuthenticated()" href="/register" class="btn btn-outline-light btn-lg px-4">Get Started</a>
+        <a sec:authorize="isAuthenticated()" href="/dashboard" class="btn btn-outline-light btn-lg px-4">Go to Dashboard</a>
+    </div>
+</section>
+
+<!-- Stats -->
+<div class="container my-5">
+    <div class="row g-4 text-center">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-shop"></i></div>
+                <h3 class="fw-bold mb-0" th:text="${totalRestaurants}">48</h3>
+                <p class="text-muted small mb-0">Restaurants</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-bag-check"></i></div>
+                <h3 class="fw-bold mb-0" th:text="${totalOrders}">0</h3>
+                <p class="text-muted small mb-0">Orders Placed</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-lightning"></i></div>
+                <h3 class="fw-bold mb-0">30 min</h3>
+                <p class="text-muted small mb-0">Avg Delivery</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-star-fill"></i></div>
+                <h3 class="fw-bold mb-0">4.7</h3>
+                <p class="text-muted small mb-0">Avg Rating</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Restaurants -->
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Featured Restaurants</h2>
+        <a href="/restaurants" class="btn btn-outline-danger btn-sm">View All</a>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3" th:each="r : ${restaurants}">
+            <div class="card restaurant-card h-100 border-0 shadow-sm">
+                <img th:src="${r.imageUrl}" class="card-img-top" alt="" style="height:160px;object-fit:cover;"
+                     onerror="this.src='https://placehold.co/400x200/f8f9fa/6c757d?text=Restaurant'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title mb-1" th:text="${r.name}">Name</h5>
+                        <span class="badge bg-success" th:if="${r.active}">Open</span>
+                    </div>
+                    <p class="card-text small text-muted mb-2">
+                        <span th:text="${r.cuisine}">Cuisine</span> · <i class="bi bi-geo-alt"></i>
+                        <span th:text="${r.address}">Address</span>
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-warning"><i class="bi bi-star-fill"></i> <span th:text="${r.rating}">4.5</span></span>
+                        <a th:href="@{/restaurants/{id}(id=${r.id})}" class="btn btn-danger btn-sm">Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(restaurants)}">
+            <div class="alert alert-info">No restaurants available yet. Please check back later.</div>
+        </div>
+    </div>
+</div>
+
+<!-- How it works -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">How It Works</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:60px;height:60px;">
+                        <i class="bi bi-search fs-4"></i>
+                    </div>
+                    <h5>1. Choose Restaurant</h5>
+                    <p class="text-muted small">Browse menus from top restaurants near you.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:60px;height:60px;">
+                        <i class="bi bi-cart3 fs-4"></i>
+                    </div>
+                    <h5>2. Place Order</h5>
+                    <p class="text-muted small">Add items, choose payment and delivery address.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:60px;height:60px;">
+                        <i class="bi bi-bicycle fs-4"></i>
+                    </div>
+                    <h5>3. Track Live</h5>
+                    <p class="text-muted small">Watch your order progress from kitchen to delivery.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-3">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center mb-3" style="width:60px;height:60px;">
+                        <i class="bi bi-emoji-smile fs-4"></i>
+                    </div>
+                    <h5>4. Enjoy & Rate</h5>
+                    <p class="text-muted small">Receive food and leave feedback for others.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

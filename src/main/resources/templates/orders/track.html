@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track Order')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container my-4">
+    <h2 class="fw-bold mb-1">Track Order #ORD-<span th:text="${order.id}"></span></h2>
+    <p class="text-muted">From <span th:text="${order.restaurant.name}"></span></p>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="badge fs-6"
+                          th:classappend="${order.status.name() == 'DELIVERED'} ? 'bg-success' : 'bg-primary'"
+                          th:text="${order.status}"></span>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-danger">$<span th:text="${#numbers.formatDecimal(order.totalAmount,1,2)}"></span></div>
+                    <small class="text-muted" th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy HH:mm')}"></small>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="tracking-timeline">
+                <div class="timeline-item"
+                     th:classappend="${order.status.name() != 'CANCELLED'} ? 'completed' : ''">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-0">Order Placed</h6>
+                        <small class="text-muted" th:text="${#temporals.format(order.orderDate, 'dd MMM HH:mm')}"></small>
+                    </div>
+                </div>
+                <div class="timeline-item"
+                     th:classappend="${order.status.name() == 'PREPARING' or order.status.name() == 'READY' or order.status.name() == 'OUT_FOR_DELIVERY' or order.status.name() == 'DELIVERED'} ? 'completed' :
+                                    (${order.status.name() == 'PENDING'} ? 'active' : '')">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-0">Preparing</h6>
+                        <small class="text-muted">Restaurant is preparing your food</small>
+                    </div>
+                </div>
+                <div class="timeline-item"
+                     th:classappend="${order.status.name() == 'READY' or order.status.name() == 'OUT_FOR_DELIVERY' or order.status.name() == 'DELIVERED'} ? 'completed' :
+                                    (${order.status.name() == 'PREPARING'} ? 'active' : '')">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-0">Ready for Pickup</h6>
+                        <small class="text-muted">Order is ready for the delivery partner</small>
+                    </div>
+                </div>
+                <div class="timeline-item"
+                     th:classappend="${order.status.name() == 'OUT_FOR_DELIVERY' or order.status.name() == 'DELIVERED'} ? 'completed' :
+                                    (${order.status.name() == 'READY'} ? 'active' : '')">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-0">Out for Delivery</h6>
+                        <small class="text-muted" th:if="${assignment != null}">
+                            Partner: <span th:text="${assignment.deliveryPartner.user.name}"></span>
+                            · <span th:text="${assignment.status}"></span>
+                        </small>
+                        <small class="text-muted" th:unless="${assignment != null}">Waiting for partner assignment</small>
+                    </div>
+                </div>
+                <div class="timeline-item"
+                     th:classappend="${order.status.name() == 'DELIVERED'} ? 'completed active' : ''">
+                    <div class="timeline-marker"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-0">Delivered</h6>
+                        <small class="text-muted">Enjoy your meal!</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline-primary">Order Details</a>
+        <a href="/orders/my" class="btn btn-outline-secondary">My Orders</a>
+        <a th:if="${order.status.name() == 'DELIVERED'}" th:href="@{/reviews/add/{id}(id=${order.id})}"
+           class="btn btn-warning">Leave Review</a>
+    </div>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
